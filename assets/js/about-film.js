@@ -95,7 +95,7 @@
     stage.style.transform = "perspective(1200px) rotateX(" + rx.toFixed(3) + "deg) rotateY(" + ry.toFixed(3) + "deg) scale(" + push.toFixed(4) + ")";
     if (rise) {
       var lv = clamp((2 * innerHeight - r.bottom) / innerHeight, 0, 1);   // 0 → 1 while the next section covers the film
-      pin.style.transform = lv > 0.001 ? "perspective(1400px) translate3d(0," + (-lv * 3).toFixed(2) + "%,0) rotateX(" + (-lv * 6).toFixed(2) + "deg) scale(" + (1 - lv * 0.1).toFixed(3) + ")" : "";
+      pin.style.transform = lv > 0.001 ? "translate3d(0," + (-lv * 8).toFixed(2) + "%,0) scale(" + (1 + lv * 0.05).toFixed(3) + ")" : "";   // drifts up and slightly closer: its edges never come into view
       pin.style.filter = lv > 0.001 ? "brightness(" + (1 - lv * 0.55).toFixed(2) + ")" : "";
       veil.style.opacity = 0;
     } else veil.style.opacity = sm(.83, .9, p).toFixed(3);      // the field melts to white, the wheat ear stays

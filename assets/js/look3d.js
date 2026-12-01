@@ -244,6 +244,7 @@
     if (source !== "head") tz = 0;
     z += (tz - z) * 0.08;
     ah += ((source === "head" ? 1 : 0) - ah) * 0.05;
+    window.__look3d = { x: x, y: y, z: z, amp: amp, head: ah };   // shared with multiplane.js (read-only there)
     var P = PH ? ah : 0;                                     // phones with the camera on: much stronger
     var A = (1 + 1.7 * amp) * (z < 0 ? 1 + z * 0.3 : 1);   // leaning back also calms the turn so the edges stay covered
     var AS = A * (1 + 0.45 * P), AR = A * (1 + 1.1 * P);     // slide / turn strength
