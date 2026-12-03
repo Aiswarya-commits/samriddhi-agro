@@ -18,13 +18,7 @@
 
   var stage = sec.querySelector(".abf-stage"), canvas = sec.querySelector(".abf-canvas");
   if (!stage || !canvas) return;
-  var layers = [   // [element, how far it floats (px), tilt (deg)] — bigger = closer to you
-    [sec.querySelector(".abf-copy .crumbs"), 10, 0],
-    [sec.querySelector(".abf-copy h1"), 26, 5],
-    [sec.querySelector(".abf-copy .ab-tag"), 16, 0],
-    [sec.querySelector(".abf-mid p"), 20, 3],
-    [sec.querySelector(".abf-mid .mono"), 12, 0]
-  ].filter(function (l) { return l[0]; });
+  var layers = [];   // the words stay still: only the film behind them moves with you
 
   /* depth styles: the stage gets perspective so the canvas can turn in 3D;
      the canvas is a little larger than the screen so its edges never show */
@@ -33,7 +27,6 @@
     ".ab-film[data-look] .abf-stage{perspective:1100px;perspective-origin:50% 50%}" +
     "@media (hover:none){.ab-film[data-look] .abf-stage{perspective:700px}}" +   /* deeper 3D on phones */
     ".ab-film[data-look] .abf-canvas{transform:scale(1.14);transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}" +
-    ".ab-film[data-look] .abf-copy h1,.ab-film[data-look] .abf-mid p{will-change:transform;transform-origin:20% 50%}" +
     ".look3d-tap{position:absolute;left:50%;bottom:104px;white-space:nowrap;transition:opacity .4s;z-index:5;transform:translateX(-50%);display:none;align-items:center;gap:8px;" +
     "padding:10px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,30,18,.45);color:#fff;" +
     "font:500 12px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;" +
@@ -101,7 +94,7 @@
       cam.detectorP = import(VISION + "/vision_bundle.mjs").then(function (V) {
         return V.FilesetResolver.forVisionTasks(VISION + "/wasm").then(function (files) {
           var opts = function (d) { return { baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", minDetectionConfidence: 0.5 }; };
-          return V.FaceDetector.createFromOptions(files, opts("GPU")).catch(function () { return V.FaceDetector.createFromOptions(files, opts("CPU")); });
+          return V.FaceDetector.createFromOptions(files, opts("CPU")).catch(function () { return V.FaceDetector.createFromOptions(files, opts("GPU")); });   // processor first: it never stalls the 3D drawing on the graphics card
         });
       });
       cam.detectorP.catch(function () { cam.detectorP = null; });
@@ -118,6 +111,7 @@
         cam.stream = r[0]; cam.detector = r[1];
         cam.video.srcObject = cam.stream; cam.resetDistance(); return cam.video.play().then(function () {
           cam.on = true; source = "head"; lastInput = performance.now();
+          cam.pump();
           cam.btn.classList.remove("show"); cam.dock.classList.add("show");
         });
       }).catch(function (err) {
@@ -145,16 +139,33 @@
     cam.stopForAway = function () { if (cam.on) { stopCam(true); } };            // camera light goes off when you scroll past the film
     cam.resume = function () { if (cam.wanted && !cam.on && !cam.stream) startCam(); };
 
-    var lastT = -1, fx = 0.5, fy = 0.45, baseW = 0.2, baseN = 0, fwS = 0.2;
-    cam.resetDistance = function () { baseN = 0; };
+    var lastT = -1, lastRun = 0, fx = 0.5, fy = 0.45, baseW = 0.2, baseN = 0, fwS = 0.2;
+    /* "one euro" filter: holds still when your head is still (no shaking), follows at once when you move */
+    var euro = function (minCut, beta) {
+      var v = null, dv = 0, t0 = 0, a = function (c, dt) { var r = 2 * Math.PI * c * dt; return r / (r + 1); };
+      return function (x, t) {
+        if (v === null) { v = x; t0 = t; return x; }
+        var dt = Math.max(0.001, (t - t0) / 1000); t0 = t;
+        dv += a(1, dt) * ((x - v) / dt - dv);
+        v += a(minCut + beta * Math.abs(dv), dt) * (x - v); return v;
+      };
+    };
+    var fX = euro(1.2, 8), fY = euro(1.2, 8);
+    cam.resetDistance = function () { baseN = 0; fX = euro(1.2, 8); fY = euro(1.2, 8); };
+    // runs once per new camera picture (not on every screen refresh), so the page stays free to draw
+    cam.pump = function () {
+      if (!cam.on) return;
+      if (cam.video.requestVideoFrameCallback) cam.video.requestVideoFrameCallback(function () { cam.track(performance.now()); cam.pump(); });
+    };
     cam.track = function (now) {
       if (!cam.on || !cam.detector || cam.video.readyState < 2 || cam.video.currentTime === lastT) return;
-      lastT = cam.video.currentTime;
+      if (now - lastRun < 30) return;                                    // at most ~30 checks a second
+      lastT = cam.video.currentTime; lastRun = now;
       var res; try { res = cam.detector.detectForVideo(cam.video, now); } catch (e) { return; }
       var d = res && res.detections && res.detections[0]; if (!d || !d.boundingBox) return;
       var bb = d.boundingBox, vw = cam.video.videoWidth || 320, vh = cam.video.videoHeight || 240;
       var cx = (bb.originX + bb.width / 2) / vw, cy = (bb.originY + bb.height / 2) / vh;
-      fx += (cx - fx) * 0.5; fy += (cy - fy) * 0.5;                     // steadies small jitters
+      fx = fX(cx, now); fy = fY(cy, now);                               // steady when still, quick when moving
       // distance: a bigger face = you came closer. The first second sets your normal distance.
       var fw = bb.width / vw;
       if (baseN < 15) { baseW = baseN ? (baseW * baseN + fw) / (baseN + 1) : fw; baseN++; }
@@ -226,7 +237,7 @@
   (function tick(now) {
     requestAnimationFrame(tick);
     if (!visible) return;
-    if (cam) cam.track(now);
+    if (cam && !cam.video.requestVideoFrameCallback) cam.track(now);   // older browsers: check on each screen refresh
     if (window.__look3dTap) {   // the 3D button fades away once you start scrolling the film
       var r = sec.getBoundingClientRect(); window.__look3dTap.style.opacity = r.top < -innerHeight * 0.25 ? 0 : 1;
       window.__look3dTap.style.pointerEvents = r.top < -innerHeight * 0.25 ? "none" : "";
@@ -244,7 +255,8 @@
     if (source !== "head") tz = 0;
     z += (tz - z) * 0.08;
     ah += ((source === "head" ? 1 : 0) - ah) * 0.05;
-    window.__look3d = { x: x, y: y, z: z, amp: amp, head: ah };   // shared with multiplane.js (read-only there)
+    window.__look3d = { x: x, y: y, z: z, amp: amp, head: ah, tx: tx, ty: ty, tz: tz, src: source };   // shared with multiplane.js (read-only there)
+    if (sec.classList.contains("mp-on")) return;           // the 3D window (multiplane.js) is drawing the film: nothing else to move here
     var P = PH ? ah : 0;                                     // phones with the camera on: much stronger
     var A = (1 + 1.7 * amp) * (z < 0 ? 1 + z * 0.3 : 1);   // leaning back also calms the turn so the edges stay covered
     var AS = A * (1 + 0.45 * P), AR = A * (1 + 1.1 * P);     // slide / turn strength

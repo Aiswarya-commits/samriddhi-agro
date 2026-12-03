@@ -75,12 +75,13 @@ function start(sec) {
   const small = matchMedia("(max-width: 760px)").matches;
   const lite = touch || small;                                   // phones and tablets get a lighter scene
 
+  const kind = sec.dataset.multiplane, photo = kind === "photo";
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: !lite && !photo, powerPreference: "high-performance" });
   } catch (e) { sec.classList.remove("mp-wait"); return; }        // no WebGL: the original film frame stays
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.4 : 1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, photo ? (lite ? 1 : 1.25) : lite ? 1.4 : 1.6));   // the film is 1280 px wide: drawing it sharper than this only costs speed
   const cv = renderer.domElement;
   cv.className = "mp-canvas"; cv.setAttribute("aria-hidden", "true");
   pin.insertBefore(cv, stage ? stage.nextSibling : pin.firstChild);   // above the film, below the shade and the words
@@ -89,13 +90,12 @@ function start(sec) {
   css.textContent =
     ".mp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}" +
     ".ab-film.mp-on .mp-canvas{opacity:1}" +
-    ".ab-film.mp-on .abf-stage{opacity:0;transition:opacity 1.4s ease 0.2s}";
+    ".ab-film.mp-on .abf-stage{opacity:0;visibility:hidden;transition:opacity 1.4s ease 0.2s,visibility 0s linear 1.6s}";   /* the old film is fully switched off once hidden */
   document.head.appendChild(css);
 
   const cam = new THREE.PerspectiveCamera();
   cam.matrixAutoUpdate = true;
-  const kind = sec.dataset.multiplane;
-  const S = kind === "photo" ? photoScene(sec, lite, renderer) : kind === "lab" ? labScene(lite) : fieldScene(lite);
+  const S = photo ? photoScene(sec, lite, renderer) : kind === "lab" ? labScene(lite) : fieldScene(lite);
   renderer.setClearColor(S.clear);
 
   let W = 1, H = 1, aspect = 1;
@@ -111,14 +111,16 @@ function start(sec) {
   const D = 2.6;                                     // normal distance from your eye to the screen
   function place(t, dt) {
     const L = window.__look3d;
-    let lx = 0, ly = 0, lz = 0, amp = 0;
-    if (L) { lx = L.x || 0; ly = L.y || 0; lz = L.z || 0; amp = L.amp || 0; }
+    let lx = 0, ly = 0, lz = 0, amp = 0, src = "";
+    // the raw target (not look3d's eased one), so it is smoothed only once, here
+    if (L) { lx = (L.tx != null ? L.tx : L.x) || 0; ly = (L.ty != null ? L.ty : L.y) || 0; lz = (L.tz != null ? L.tz : L.z) || 0; amp = L.amp || 0; src = L.src || ""; }
     // mouse: a gentle look; tilt: stronger; head tracking: the full window effect
     const R = S.range ? S.range(amp) : 0.26 + 0.9 * amp;
     const M = S.maxEye || 9;
     const tx = clamp(-lx * R * (lite ? 0.8 : 1), -M, M), ty = clamp(ly * R * 0.62, -M * 0.7, M * 0.7), tz = lz * (S.lean == null ? 1 : S.lean);
     // follow the head smoothly (the same feel at 30, 60 or 120 frames a second)
-    const kxy = dt ? 1 - Math.exp(-dt * (S.follow || 9)) : 1, kz = dt ? 1 - Math.exp(-dt * (S.follow || 9) * 0.5) : 1;
+    const rate = src === "head" ? 11 : src === "tilt" ? 9 : 4.5;      // head: quick; mouse: gentle glide
+    const kxy = dt ? 1 - Math.exp(-dt * rate) : 1, kz = dt ? 1 - Math.exp(-dt * rate * 0.5) : 1;
     eye.x += (tx - eye.x) * kxy; eye.y += (ty - eye.y) * kxy; eye.z += (tz - eye.z) * kz;
     const ex = eye.x, ey = S.eyeY + eye.y, ez = D * (1 - 0.32 * eye.z);
     cam.position.set(ex, ey, ez);
@@ -143,6 +145,8 @@ function start(sec) {
   if ("IntersectionObserver" in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(sec);
 
   const clock = new THREE.Clock();
+  const last = { x: 9, y: 9, z: 9, dirty: true };
+  addEventListener("resize", () => { last.dirty = true; });
   let shown = false, t = 0;
   function tick() {
     requestAnimationFrame(tick);
@@ -153,7 +157,10 @@ function start(sec) {
     prog += (target - prog) * (reduced ? 1 : 0.1);
     if (Math.abs(target - prog) < 0.0005) prog = target;
     place(t, dt);
-    S.update(t, prog, dt);
+    const fresh = S.update(t, prog, dt);
+    const moved = Math.abs(eye.x - last.x) + Math.abs(eye.y - last.y) + Math.abs(eye.z - last.z) > 2e-5;
+    if (fresh === false && !moved && !last.dirty) return;              // nothing changed: skip drawing this frame
+    last.x = eye.x; last.y = eye.y; last.z = eye.z; last.dirty = false;
     renderer.render(S.scene, cam);
     if (!shown) { shown = true; requestAnimationFrame(() => sec.classList.add("mp-on")); }
   }
@@ -741,7 +748,7 @@ function photoScene(sec, lite, renderer) {
     uCrop: { value: new THREE.Vector4(0, 0, 1, 1) }, uSpan: { value: EXT / OVER }, uTexel: { value: new THREE.Vector2(1 / 640, 1 / 360) },
     uEye0: { value: new THREE.Vector3(0, 0, D) }, uNearZ: { value: -0.1 * strength }, uFarZ: { value: 4.2 * strength }, uD: { value: D }
   };
-  const segX = lite ? 230 : 400, segY = lite ? 130 : 228;
+  const segX = lite ? 160 : 256, segY = lite ? 90 : 144;   // enough detail for the soft depth, light enough for any laptop
   let mesh = null;
   const mat = new THREE.ShaderMaterial({
     uniforms: U,
@@ -816,7 +823,7 @@ function photoScene(sec, lite, renderer) {
     const tgt = p * (END - 1);
     cur += (tgt - cur) * 0.35; if (Math.abs(tgt - cur) < 0.02) cur = tgt;
     const idx = nearest(Math.round(cur / step) * step);
-    if (idx < 0 || (idx === shown && !need)) return;
+    if (idx < 0 || (idx === shown && !need)) return false;           // same picture as before
     need = false; shown = idx;
     colorTex.image = imgs[idx]; colorTex.needsUpdate = true; U.uHasColor.value = 1;
     if (imgs[idx].naturalWidth) { const ia = imgs[idx].naturalWidth / imgs[idx].naturalHeight; if (Math.abs(ia - imgAspect) > 0.01) { imgAspect = ia; build(); } }
@@ -824,6 +831,7 @@ function photoScene(sec, lite, renderer) {
       depthTex.image = deps[idx]; depthTex.needsUpdate = true; U.uDepth.value = depthTex;
       U.uTexel.value.set(1 / deps[idx].naturalWidth, 1 / deps[idx].naturalHeight);
     } else U.uDepth.value = flat;
+    return true;
   }
   build();
   return {
