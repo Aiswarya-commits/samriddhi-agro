@@ -322,3 +322,6 @@ h1 em, h2 em, h3 em, .h2 em { font-style: normal; }
   .film-title.hl12 .hl-c { font-size: 11px; letter-spacing: .22em; margin: .5em 0 .4em; }
   .film-title.hl12 .hl-c::before { width: 2.4em; margin-right: .8em; }
 }
+
+/* footer links are only as wide as their words, so the empty space beside them is not a link (phones) */
+.foot-grid a { width: fit-content; }

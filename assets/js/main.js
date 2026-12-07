@@ -26,6 +26,23 @@
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
   }
 
+  /* phones: a link opens only when the finger actually lands on it. Phone browsers "snap" a tap on
+     empty space to any link close by, which made plain areas jump to other pages. */
+  if (!finePointer) {
+    var touchPt = null;
+    document.addEventListener("touchstart", function (e) {
+      var t = e.touches && e.touches[0]; touchPt = t ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+    }, { passive: true, capture: true });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || !touchPt || Date.now() - touchPt.at > 900) return;
+      var r = a.getBoundingClientRect(), m = 4;
+      if (touchPt.x < r.left - m || touchPt.x > r.right + m || touchPt.y < r.top - m || touchPt.y > r.bottom + m) {
+        e.preventDefault(); e.stopImmediatePropagation();   // the finger was beside the link, not on it
+      }
+    }, true);
+  }
+
   /* in-page anchor links glide instead of jumping */
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");

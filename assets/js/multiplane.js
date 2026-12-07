@@ -121,10 +121,11 @@ function start(sec) {
     // mouse: a gentle look; tilt: stronger; head tracking: the full window effect
     const R = S.range ? S.range(amp) : 0.26 + 0.9 * amp;
     const M = S.maxEye || 9;
-    let tx = clamp(-lx * R * (lite ? 0.8 : 1), -M, M), ty = clamp(ly * R * 0.62, -M * 0.7, M * 0.7);
+    const VY = S.vy || 0.7;                            // how far up/down, compared with sideways
+    let tx = clamp(-lx * R * (lite ? 0.8 : 1), -M, M), ty = clamp(ly * R * 0.62, -M * VY, M * VY);
     const tz = lz * (S.lean == null ? 1 : S.lean);
     if (S.maxEye) {                                    // corners reach no further than straight sideways moves, so edges stay clean
-      const r = Math.hypot(tx / M, ty / (M * 0.7));
+      const r = Math.hypot(tx / M, ty / (M * VY));
       if (r > 1) { tx /= r; ty /= r; }
     }
     // follow the head smoothly (the same feel at 30, 60 or 120 frames a second)
@@ -134,6 +135,7 @@ function start(sec) {
     const ex = eye.x, ey = S.eyeY + eye.y, ez = D * (1 - 0.32 * eye.z);
     cam.position.set(ex, ey, ez);
     cam.updateMatrixWorld();
+    if (S.cover) S.cover(ex, ey, ez, aspect);            // photo mode: never let the film's edge come into view
     // the frustum that passes exactly through the screen rectangle, seen from the eye
     const n = 0.04, f = 400, k = n / ez;
     cam.projectionMatrix.makePerspective((-aspect - ex) * k, (aspect - ex) * k, (1 - ey) * k, (-1 - ey) * k, n, f);
@@ -745,8 +747,11 @@ function photoScene(sec, lite, renderer) {
   const base = sec.dataset.frames, dBase = sec.dataset.depth, ext = sec.dataset.ext || ".jpg", pad = +(sec.dataset.pad || 3);
   const END = +(sec.dataset.mpEnd || 240), step = lite ? 2 : 1;
   const strength = clamp(+(sec.dataset.depthRange || 1), 0.3, 1.6);
+  // data-layers="5": split the depth into a few separate planes (like a real multiplane camera), for films
+  // that are mostly a smooth slope (fields, aerial shots). Not set = smooth depth, as on Sustainability.
+  const layers = clamp(+(sec.dataset.layers || 0), 0, 12);
   const url = (b, i) => b + String(i + 1).padStart(pad, "0") + ext;
-  const D = 2.6, OVER = 1.06;                           // how much bigger than the screen the film is drawn
+  const D = 2.6, OVER = 1.1;                            // how much bigger than the screen the film is drawn
   const EXT = 1.6;                                      // the 3D surface reaches far past the screen, so its edge can never come into view
 
   const flat = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); flat.needsUpdate = true;
@@ -755,14 +760,15 @@ function photoScene(sec, lite, renderer) {
   const U = {
     uColor: { value: colorTex }, uDepth: { value: flat }, uHasColor: { value: 0 },
     uCrop: { value: new THREE.Vector4(0, 0, 1, 1) }, uSpan: { value: EXT / OVER }, uTexel: { value: new THREE.Vector2(1 / 640, 1 / 360) },
-    uEye0: { value: new THREE.Vector3(0, 0, D) }, uNearZ: { value: 0.6 * strength }, uFarZ: { value: 4.8 * strength }, uD: { value: D }
+    uEye0: { value: new THREE.Vector3(0, 0, D) }, uNearZ: { value: 0.6 * strength }, uFarZ: { value: 4.8 * strength }, uD: { value: D },
+    uLayers: { value: layers }
   };
   const segX = lite ? 160 : 256, segY = lite ? 90 : 144;   // enough detail for the soft depth, light enough for any laptop
   let mesh = null;
   const mat = new THREE.ShaderMaterial({
     uniforms: U,
     vertexShader: `
-      uniform sampler2D uDepth; uniform vec4 uCrop; uniform float uSpan; uniform vec2 uTexel; uniform vec3 uEye0; uniform float uNearZ, uFarZ, uD;
+      uniform sampler2D uDepth; uniform vec4 uCrop; uniform float uSpan; uniform vec2 uTexel; uniform vec3 uEye0; uniform float uNearZ, uFarZ, uD, uLayers;
       varying vec2 vUv;
       float dep(vec2 p){ return texture2D(uDepth, p).r; }
       void main(){
@@ -775,6 +781,10 @@ function photoScene(sec, lite, renderer) {
         float bl = (dep(st + vec2(b.x, b.y)) + dep(st + vec2(-b.x, b.y)) + dep(st + vec2(b.x, -b.y)) + dep(st - b)
                   + dep(st + vec2(2.0 * b.x, 0.0)) + dep(st - vec2(2.0 * b.x, 0.0)) + dep(st + vec2(0.0, 2.0 * b.y)) + dep(st - vec2(0.0, 2.0 * b.y))) / 8.0;
         float d = mix(bl, dl, 0.45);
+        if (uLayers > 0.5) {                               // terraces: flat planes joined by short soft steps
+          float x = d * uLayers, f = fract(x);
+          d = (floor(x) + smoothstep(0.3, 0.7, f)) / uLayers;
+        }
         float inv = mix(1.0 / (uD + uFarZ), 1.0 / (uD + uNearZ), d);
         float L = 1.0 / inv;                                 // how far this pixel is from the eye
         vec3 ray = position - uEye0;                         // from the normal eye through this point of the screen
@@ -843,11 +853,21 @@ function photoScene(sec, lite, renderer) {
     } else U.uDepth.value = flat;
     return true;
   }
+  /* When the head moves far, the farthest part of the film slides the most. Zoom in exactly enough
+     (and only then) that the film's edge never comes into view, like a camera easing in. */
+  function cover(ex, ey, ez, aspect) {
+    if (!mesh) return;
+    const L = U.uFarZ.value, grow = (D + L) / D, s = (ez + L) / ez;
+    const nx = Math.max(Math.abs(ex + (aspect - ex) * s), Math.abs(ex - (aspect + ex) * s)) / (aspect * OVER * grow);
+    const ny = Math.max(Math.abs(ey + (1 - ey) * s), Math.abs(ey - (1 + ey) * s)) / (OVER * grow);
+    const z = Math.max(1, Math.max(nx, ny) * 1.01);
+    mesh.scale.set(z, z, 1);
+  }
   build();
   return {
-    scene, update, resize, clear: col("#0b1a10"), eyeY: 0,
+    scene, update, resize, cover, vy: 0.5, clear: col("#0b1a10"), eyeY: 0,
     range: (amp) => 0.24 + 0.33 * amp,                  // how far you can look around: mouse 0.24 (was 0.12), camera 0.57 (was 0.38)
-    maxEye: 0.5, lean: 0.3, follow: 5.5
+    maxEye: 0.5, lean: 0.2, follow: 5.5
   };
 }
 
