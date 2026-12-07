@@ -325,3 +325,11 @@ h1 em, h2 em, h3 em, .h2 em { font-style: normal; }
 
 /* footer links are only as wide as their words, so the empty space beside them is not a link (phones) */
 .foot-grid a { width: fit-content; }
+
+/* phones and tablets: the closed menu, and every link inside it, can never be tapped. On iPhone the
+   desktop "show the dropdown on hover" rule switched the sub-links back on inside the invisible menu,
+   so taps on empty space opened Markets, For Buyers, What We Do... */
+@media (max-width: 960px) {
+  .menu > li:hover .drop, .menu > li:focus-within .drop { visibility: inherit; }
+  .nav:not(.open) .menu, .nav:not(.open) .menu * { pointer-events: none; }
+}
