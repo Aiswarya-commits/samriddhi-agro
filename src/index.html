@@ -24,7 +24,7 @@
 <!-- ============ HERO: scroll-driven film (your hero-wheat video) ============
      The video moves only with the scroll, with a 3D camera push-in,
      then hands over to the Company Introduction. Text is edited right here. -->
-<section class="hero film" id="top" data-single data-frames="/heroframes/hero-frame-" data-ext=".jpg" data-fps="24" data-end="240">
+<section class="hero film" id="top" data-single data-look data-multiplane="photo" data-depth="/herodepth/hero-depth-" data-mp-end="240" data-frames="/heroframes/hero-frame-" data-ext=".jpg" data-fps="24" data-end="240">
   <div class="hero-pin">
     <div class="film-stage" id="filmStage">
       <video id="filmVideo" muted playsinline preload="auto" poster="/videos/hero-farm-poster.jpg"
@@ -336,6 +336,8 @@
 <script src="/assets/js/vendor/ScrollTrigger.min.js"></script>
 <script src="/assets/js/main.js"></script>
 <script src="/assets/js/hero-film.js"></script>
+<script src="/assets/js/look3d.js"></script>
+<script type="module" src="/assets/js/multiplane.js"></script>
 <script type="module" src="/assets/js/home.js"></script>
 </body>
 </html>

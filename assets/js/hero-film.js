@@ -144,6 +144,8 @@
   }
   /* draw the wanted picture (or the nearest one already loaded), cover-fit, only when it changes */
   function drawHero(n) {
+    hero.__mpFrame = n;                                   // read by multiplane.js (the 3D window), if the page has it
+    if (hero.classList.contains("mp-on")) return;         // the 3D window is drawing the film: the flat canvas can rest
     var cv = FR.cv, d = Math.min(window.devicePixelRatio || 1, 1.6);
     var w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
     if (!w || !h) return;

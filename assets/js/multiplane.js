@@ -68,7 +68,10 @@ const GLSL_FOG = `
    stays put and the world behind it shifts with true depth.
    ========================================================================== */
 function start(sec) {
-  const pin = sec.querySelector(".abf-pin"), stage = sec.querySelector(".abf-stage");
+  // page films: the 3D picture goes into the pinned frame, above the old film.
+  // home hero: it goes inside the film stage, so it keeps the hero's own camera push-in.
+  const home = !sec.querySelector(".abf-pin") && sec.querySelector("#filmStage");
+  const pin = home || sec.querySelector(".abf-pin"), stage = home ? null : sec.querySelector(".abf-stage");
   if (!pin) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -84,13 +87,14 @@ function start(sec) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, photo ? (lite ? 1 : 1.25) : lite ? 1.4 : 1.6));   // the film is 1280 px wide: drawing it sharper than this only costs speed
   const cv = renderer.domElement;
   cv.className = "mp-canvas"; cv.setAttribute("aria-hidden", "true");
-  pin.insertBefore(cv, stage ? stage.nextSibling : pin.firstChild);   // above the film, below the shade and the words
+  if (home) pin.appendChild(cv); else pin.insertBefore(cv, stage ? stage.nextSibling : pin.firstChild);   // above the film, below the shade and the words
 
   const css = document.createElement("style");
   css.textContent =
     ".mp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.4s ease}" +
-    ".ab-film.mp-on .mp-canvas{opacity:1}" +
-    ".ab-film.mp-on .abf-stage{opacity:0;visibility:hidden;transition:opacity 1.4s ease 0.2s,visibility 0s linear 1.6s}";   /* the old film is fully switched off once hidden */
+    ".mp-on .mp-canvas{opacity:1}" +
+    ".ab-film.mp-on .abf-stage{opacity:0;visibility:hidden;transition:opacity 1.4s ease 0.2s,visibility 0s linear 1.6s}" +
+    "#top.mp-on #filmStage>canvas:not(.mp-canvas){visibility:hidden;transition:visibility 0s linear 1.6s}";   /* the old film is fully switched off once hidden */
   document.head.appendChild(css);
 
   const cam = new THREE.PerspectiveCamera();
@@ -117,7 +121,12 @@ function start(sec) {
     // mouse: a gentle look; tilt: stronger; head tracking: the full window effect
     const R = S.range ? S.range(amp) : 0.26 + 0.9 * amp;
     const M = S.maxEye || 9;
-    const tx = clamp(-lx * R * (lite ? 0.8 : 1), -M, M), ty = clamp(ly * R * 0.62, -M * 0.7, M * 0.7), tz = lz * (S.lean == null ? 1 : S.lean);
+    let tx = clamp(-lx * R * (lite ? 0.8 : 1), -M, M), ty = clamp(ly * R * 0.62, -M * 0.7, M * 0.7);
+    const tz = lz * (S.lean == null ? 1 : S.lean);
+    if (S.maxEye) {                                    // corners reach no further than straight sideways moves, so edges stay clean
+      const r = Math.hypot(tx / M, ty / (M * 0.7));
+      if (r > 1) { tx /= r; ty /= r; }
+    }
     // follow the head smoothly (the same feel at 30, 60 or 120 frames a second)
     const rate = src === "head" ? 11 : src === "tilt" ? 9 : 4.5;      // head: quick; mouse: gentle glide
     const kxy = dt ? 1 - Math.exp(-dt * rate) : 1, kz = dt ? 1 - Math.exp(-dt * rate * 0.5) : 1;
@@ -746,7 +755,7 @@ function photoScene(sec, lite, renderer) {
   const U = {
     uColor: { value: colorTex }, uDepth: { value: flat }, uHasColor: { value: 0 },
     uCrop: { value: new THREE.Vector4(0, 0, 1, 1) }, uSpan: { value: EXT / OVER }, uTexel: { value: new THREE.Vector2(1 / 640, 1 / 360) },
-    uEye0: { value: new THREE.Vector3(0, 0, D) }, uNearZ: { value: -0.1 * strength }, uFarZ: { value: 4.2 * strength }, uD: { value: D }
+    uEye0: { value: new THREE.Vector3(0, 0, D) }, uNearZ: { value: 0.6 * strength }, uFarZ: { value: 4.8 * strength }, uD: { value: D }
   };
   const segX = lite ? 160 : 256, segY = lite ? 90 : 144;   // enough detail for the soft depth, light enough for any laptop
   let mesh = null;
@@ -820,8 +829,9 @@ function photoScene(sec, lite, renderer) {
     return -1;
   }
   function update(t, p) {
-    const tgt = p * (END - 1);
-    cur += (tgt - cur) * 0.35; if (Math.abs(tgt - cur) < 0.02) cur = tgt;
+    const ext = sec.__mpFrame;                         // home hero: hero-film.js says which frame it shows (it times the film itself)
+    const tgt = ext != null ? Math.min(ext, END - 1) : p * (END - 1);
+    if (ext != null) cur = tgt; else { cur += (tgt - cur) * 0.35; if (Math.abs(tgt - cur) < 0.02) cur = tgt; }
     const idx = nearest(Math.round(cur / step) * step);
     if (idx < 0 || (idx === shown && !need)) return false;           // same picture as before
     need = false; shown = idx;
@@ -836,8 +846,8 @@ function photoScene(sec, lite, renderer) {
   build();
   return {
     scene, update, resize, clear: col("#0b1a10"), eyeY: 0,
-    range: (amp) => 0.12 + 0.26 * amp,                  // a real photo can only be looked around so far before edges stretch
-    maxEye: 0.32, lean: 0.3, follow: 5.5
+    range: (amp) => 0.24 + 0.33 * amp,                  // how far you can look around: mouse 0.24 (was 0.12), camera 0.57 (was 0.38)
+    maxEye: 0.5, lean: 0.3, follow: 5.5
   };
 }
 
@@ -864,5 +874,5 @@ function dustPoints(count, xr, yr, zr, color, size, seed) {
 }
 
 /* ---------------- go ---------------- */
-const sec = document.querySelector(".ab-film[data-multiplane]");
+const sec = document.querySelector("[data-multiplane]");   // a page film (.ab-film) or the home hero (#top)
 if (sec) start(sec);

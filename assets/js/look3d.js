@@ -12,12 +12,12 @@
    the copy, which the film script leaves alone).
    ========================================================================== */
 (function () {
-  var sec = document.querySelector(".ab-film[data-look]");
+  var sec = document.querySelector("[data-look]");     // a page film (.ab-film) or the home hero (#top)
   if (!sec) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var stage = sec.querySelector(".abf-stage"), canvas = sec.querySelector(".abf-canvas");
-  if (!stage || !canvas) return;
+  var stage = sec.querySelector(".abf-stage") || sec.querySelector("#filmStage"), canvas = sec.querySelector(".abf-canvas");
+  if (!stage) return;
   var layers = [];   // the words stay still: only the film behind them moves with you
 
   /* depth styles: the stage gets perspective so the canvas can turn in 3D;
@@ -32,6 +32,7 @@
     "font:500 12px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;" +
     "-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}" +
     ".look3d-tap.show{display:inline-flex}" +
+    ".film-top .look3d-tap,.film-top .look3d-cam-dock{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;margin-top:26px}" +   /* home hero: sits in line under the heading */
     ".look3d-tap svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}";
   document.head.appendChild(css);
 
@@ -84,7 +85,7 @@
     var camIcon = document.createElement("span"); camIcon.setAttribute("aria-hidden", "true");
     camIcon.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>';
     cam.dock.appendChild(cam.video); cam.dock.appendChild(camIcon); cam.dock.appendChild(label); cam.dock.appendChild(stopBtn);
-    var pinEl = sec.querySelector(".abf-pin") || sec;
+    var pinEl = sec.querySelector(".film-top") || sec.querySelector(".abf-pin") || sec;   // home: right under the heading, clear of the paragraph
     pinEl.appendChild(cam.btn); pinEl.appendChild(cam.dock);
     window.__look3dTap = cam.btn;
     var say = function (s) { cam.btn.querySelector("span").textContent = s; };
@@ -211,7 +212,7 @@
         tap = document.createElement("button");
         tap.type = "button"; tap.className = "look3d-tap";
         tap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>Tap for 3D view';
-        (sec.querySelector(".abf-pin") || sec).appendChild(tap);
+        (sec.querySelector(".film-top") || sec.querySelector(".abf-pin") || sec).appendChild(tap);
         tap.addEventListener("click", function (e) { e.stopPropagation(); askMotion(); });
         window.__look3dTap = tap;
       }
@@ -256,7 +257,7 @@
     z += (tz - z) * 0.08;
     ah += ((source === "head" ? 1 : 0) - ah) * 0.05;
     window.__look3d = { x: x, y: y, z: z, amp: amp, head: ah, tx: tx, ty: ty, tz: tz, src: source };   // shared with multiplane.js (read-only there)
-    if (sec.classList.contains("mp-on")) return;           // the 3D window (multiplane.js) is drawing the film: nothing else to move here
+    if (sec.classList.contains("mp-on") || !canvas) return;   // the 3D window (multiplane.js) is drawing the film: nothing else to move here
     var P = PH ? ah : 0;                                     // phones with the camera on: much stronger
     var A = (1 + 1.7 * amp) * (z < 0 ? 1 + z * 0.3 : 1);   // leaning back also calms the turn so the edges stay covered
     var AS = A * (1 + 0.45 * P), AR = A * (1 + 1.1 * P);     // slide / turn strength

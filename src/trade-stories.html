@@ -20,7 +20,7 @@
 
 <main>
 <!-- ============ HERO (3D scene: grains) ============ -->
-<section class="ab-film" id="abFilm" data-rise data-frames="/storiesframes/stories-frame-" data-ext=".jpg" data-end="240">
+<section class="ab-film" id="abFilm" data-rise data-look data-multiplane="photo" data-depth="/storiesdepth/stories-depth-" data-mp-end="240" data-frames="/storiesframes/stories-frame-" data-ext=".jpg" data-end="240">
   <div class="abf-pin">
     <div class="abf-stage"><canvas class="abf-canvas" aria-label="Bowls of whole and ground spices on a dark table"></canvas></div>
     <div class="abf-shade"></div>
@@ -33,6 +33,7 @@
     <div class="abf-cue mono">Scroll<span></span></div>
     <div class="abf-veil"></div>
   </div>
+<script>/* 3D window (multiplane.js): when the browser can draw 3D, the old film only needs its first frame */(function(){var s=document.getElementById("abFilm");try{var c=document.createElement("canvas");if(s&&(c.getContext("webgl2")||c.getContext("webgl"))){if(!s.hasAttribute("data-mp-end"))s.setAttribute("data-mp-end",s.getAttribute("data-end")||"240");s.setAttribute("data-count","1");s.setAttribute("data-end","1")}}catch(e){}})();</script>
 </section>
 <section class="sec" id="stories">
   <div class="wrap">
@@ -69,6 +70,8 @@
 <script src="/assets/js/vendor/ScrollTrigger.min.js"></script>
 <script src="/assets/js/main.js"></script>
 <script src="/assets/js/about-film.js"></script>
+<script src="/assets/js/look3d.js"></script>
+<script type="module" src="/assets/js/multiplane.js"></script>
 <script type="module" src="/assets/js/pages3d.js"></script>
 </body>
 </html>
