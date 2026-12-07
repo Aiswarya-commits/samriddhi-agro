@@ -303,3 +303,22 @@ h1 em, h2 em, h3 em, .h2 em { font-style: normal; }
 /* loading screen only on the first page of a visit */
 .seen .loader { display: none !important; }
 .curtain { display: none !important; }
+
+/* =====================================================================
+   HOME HERO HEADING (style 12): two big lines joined by a small green
+   connector. Only the home page uses .hl12.
+   ===================================================================== */
+.film-title.hl12 { max-width: none; font-size: clamp(40px, 6.2vw, 116px); font-weight: 700; line-height: 1; letter-spacing: -.04em; }
+.film-title.hl12 .hl-a, .film-title.hl12 .hl-b { display: block; }
+.film-title.hl12 .hl-b { color: #b5e07f; }
+.film-title.hl12 .hl-c {
+  display: block; margin: .2em 0 .16em; font: 500 clamp(12px, 1.12vw, 20px)/1.2 var(--mono);
+  letter-spacing: .3em; text-transform: uppercase; color: #c4e48c; text-shadow: 0 1px 12px rgba(0, 0, 0, .45);
+}
+.film-title.hl12 .hl-c::before { content: ""; display: inline-block; width: 3.4em; height: 2px; margin-right: 1.1em; vertical-align: middle; background: var(--gold-2); }
+@media (max-width: 1024px) { .film-title.hl12 { font-size: clamp(38px, 7.4vw, 76px); } }
+@media (max-width: 760px) {
+  .film-title.hl12 { font-size: clamp(34px, 10.6vw, 52px); line-height: 1.04; }
+  .film-title.hl12 .hl-c { font-size: 11px; letter-spacing: .22em; margin: .5em 0 .4em; }
+  .film-title.hl12 .hl-c::before { width: 2.4em; margin-right: .8em; }
+}
