@@ -18,8 +18,32 @@
   <link rel="stylesheet" href="/assets/css/about.css?v=9a28ac06">
   <link rel="stylesheet" href="/assets/css/pages.css?v=8a2b4222">
   <link rel="stylesheet" href="/assets/css/about-film.css?v=2f906238">
-  <link rel="stylesheet" href="/assets/css/theme-green.css?v=70f05892">
+  <link rel="stylesheet" href="/assets/css/theme-green.css?v=ae1b0b85">
   <link rel="stylesheet" href="/assets/css/responsive.css?v=fa511f73">
+    <style>
+    /* ---- "Core Activities" cards: 3D slabs ----
+       On hover each card rises as a thick green-edged tile and tilts toward the mouse, a big outlined number floats
+       up out of the corner, a light sweeps across, the title and text float forward and a green bar draws along the bottom. */
+    #activities .pg-cards { counter-reset: act; }
+    #activities .pcard { counter-increment: act;
+      background: linear-gradient(115deg, transparent 30%, rgba(169, 213, 122, .25) 45%, rgba(255, 255, 255, .8) 50%, transparent 62%) 130% 0 / 250% 100% no-repeat, #fff;
+      transition: transform .6s var(--ease), translate .6s var(--ease), border-color .4s, box-shadow .6s var(--ease); }
+    #activities .pcard:hover { translate: 0 -10px; border-color: rgba(78, 143, 42, .45); background-position: -30% 0, 0 0;
+      transition: transform .6s var(--ease), translate .6s var(--ease), border-color .4s, box-shadow .6s var(--ease), background-position 1.1s var(--ease);
+      box-shadow: 0 1px 0 #e3f0d6, 0 2px 0 #d9ebc8, 0 3px 0 #d0e6bb, 0 4px 0 #c7e1ae, 0 5px 0 #bedca1, 0 6px 0 #b5d794, 0 7px 0 #a9d57a,
+        0 40px 60px -28px rgba(15, 46, 28, .45); }
+    #activities .pcard::before { content: counter(act, decimal-leading-zero); position: absolute; top: 14px; right: 24px; pointer-events: none;
+      font: 600 86px/1 var(--serif); letter-spacing: -.04em; color: rgba(169, 213, 122, .12); -webkit-text-stroke: 1px rgba(61, 122, 31, .4);
+      opacity: 0; transform: translateZ(0) translateY(14px); transition: transform .8s var(--ease), opacity .5s; }
+    #activities .pcard:hover::before { opacity: 1; transform: translateZ(70px) translateY(0); }
+    #activities .pcard::after { content: ""; position: absolute; left: 28px; right: 28px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+      background: linear-gradient(90deg, #4e8f2a, #a9d57a); transform: translateZ(30px) scaleX(0); transform-origin: left; transition: transform .8s var(--ease); }
+    #activities .pcard:hover::after { transform: translateZ(30px) scaleX(1); }
+    #activities .pcard .num, #activities .pcard h3, #activities .pcard p { transition: transform .7s var(--ease); }
+    #activities .pcard:hover .num { transform: translateZ(35px); }
+    #activities .pcard:hover h3 { transform: translateZ(55px); }
+    #activities .pcard:hover p { transform: translateZ(28px); }
+  </style>
 </head>
 
 <body class="about inner">
@@ -91,38 +115,38 @@
             sourcing, quality, logistics and paperwork.</p>
         </div>
         <div class="pg-cards">
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">01</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.00s"><span class="num">01</span>
             <h3>Sourcing &amp; Procurement</h3>
             <p>Direct procurement from farmers, FPOs, mandis, traders and processors in major producing regions.</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">02</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.08s"><span class="num">02</span>
             <h3>Domestic Bulk Trading</h3>
             <p>B2B supply to flour mills, feed manufacturers, oil refiners, food and FMCG companies, and textile mills.
             </p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">03</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.16s"><span class="num">03</span>
             <h3>Railway Rake Supply</h3>
             <p>Full-rake movement of wheat, maize and other grains from origin to the buyer’s siding.</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">04</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.00s"><span class="num">04</span>
             <h3>Import &amp; Export</h3>
             <p>International trade in agri commodities, including documentation and shipping coordination, as per
               applicable regulations.</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">05</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.08s"><span class="num">05</span>
             <h3>Warehousing</h3>
             <p>Storage of procured stock in accredited / government warehouses, held for a buyer’s scheduled
               requirement.</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">06</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.16s"><span class="num">06</span>
             <h3>Quality Inspection</h3>
             <p>Sampling, lab testing and pre-dispatch inspection against agreed specifications.</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">07</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.00s"><span class="num">07</span>
             <h3>Logistics</h3>
             <p>Truck, rake and container movement, loading supervision and delivery tracking.</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">08</span>
+          <article class="pcard" data-reveal data-tilt="9" style="--d:0.08s"><span class="num">08</span>
             <h3>Market Intelligence</h3>
             <p>Price, arrival and crop tracking that helps buyers time their purchases.</p>
           </article>

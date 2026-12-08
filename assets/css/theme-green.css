@@ -333,3 +333,21 @@ h1 em, h2 em, h3 em, .h2 em { font-style: normal; }
   .menu > li:hover .drop, .menu > li:focus-within .drop { visibility: inherit; }
   .nav:not(.open) .menu, .nav:not(.open) .menu * { pointer-events: none; }
 }
+
+/* ---- Home "Six ways we move India's harvest": layered 3D cards (like the photos on Markets / For Buyers) ----
+   On hover the card tilts and its parts separate into layers: a frame slides out behind it,
+   the icon and number float forward, the title and text sit in between. */
+#services .svc { overflow: visible; }
+#services .svc::after { border-radius: inherit; }
+#services .svc > div { transform-style: preserve-3d; }
+#services .svc::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgba(78, 143, 42, .3); background: rgba(225, 241, 214, .55);
+  transform: translateZ(-30px); opacity: 0; transition: transform .7s var(--ease), opacity .5s; }
+#services .svc:hover { background: rgba(255, 255, 255, .96); }
+#services .svc:hover::before { opacity: 1; transform: translateZ(-80px) translate(20px, 20px); }
+#services .svc .ico, #services .svc .no, #services .svc h3, #services .svc p { transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
+#services .svc .no { transform: translateZ(20px); }
+#services .svc:hover .ico { transform: translateZ(95px); box-shadow: 0 22px 34px -16px rgba(30, 80, 40, .5); }
+#services .svc:hover .no { transform: translateZ(70px); }
+#services .svc:hover h3 { transform: translateZ(60px); }
+#services .svc:hover p { transform: translateZ(35px); }

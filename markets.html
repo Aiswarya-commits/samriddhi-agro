@@ -17,8 +17,31 @@
   <link rel="stylesheet" href="/assets/css/about.css?v=9a28ac06">
   <link rel="stylesheet" href="/assets/css/pages.css?v=8a2b4222">
   <link rel="stylesheet" href="/assets/css/about-film.css?v=2f906238">
-  <link rel="stylesheet" href="/assets/css/theme-green.css?v=70f05892">
+  <link rel="stylesheet" href="/assets/css/theme-green.css?v=ae1b0b85">
   <link rel="stylesheet" href="/assets/css/responsive.css?v=fa511f73">
+    <style>
+    /* ---- "Export Process" cards: a stack of export documents ----
+       On hover the card lifts and tilts toward the mouse, paper sheets slide out underneath it like a pile of
+       shipping documents, the step number becomes a green stamp, and an arrow to the next step floats out
+       (a tick on the last step). */
+    #export .pcard { transition: transform .6s var(--ease), translate .6s var(--ease), border-color .4s, box-shadow .6s var(--ease); }
+    #export .pcard:hover { translate: 0 -10px; border-color: rgba(78, 143, 42, .45);
+      box-shadow: 0 9px 0 -4px #f6fbf1, 0 9px 0 -3px rgba(78, 143, 42, .22), 0 36px 60px -30px rgba(15, 46, 28, .5); }
+    #export .pcard::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(78, 143, 42, .1) 22px 23px), linear-gradient(160deg, #eaf5df, #cfe6b9);
+      border: 1px solid rgba(78, 143, 42, .25); opacity: 0; transform: translateZ(-2px); transition: transform .7s var(--ease), opacity .5s; }
+    #export .pcard:hover::before { opacity: 1; transform: translateZ(-60px) translateY(26px) scale(.92); }
+    #export .pcard::after { content: "\2192"; position: absolute; right: 22px; bottom: 20px; width: 40px; height: 40px; border-radius: 50%;
+      display: grid; place-items: center; font: 600 18px/1 var(--sans, sans-serif); color: #fff; background: linear-gradient(135deg, #4e8f2a, #7bb342);
+      box-shadow: 0 12px 22px -10px rgba(30, 80, 40, .6); opacity: 0; transform: translateZ(20px) translateX(-14px); transition: transform .7s var(--ease), opacity .5s; }
+    #export .pcard:last-child::after { content: "\2713"; }
+    #export .pcard:hover::after { opacity: 1; transform: translateZ(70px) translateX(0); }
+    #export .pcard .num { display: inline-block; align-self: flex-start; padding: 6px 10px; margin: -6px -10px; border-radius: 999px;
+      transition: transform .7s var(--ease), background .4s, color .4s, box-shadow .7s var(--ease); }
+    #export .pcard:hover .num { background: #3d7a1f; color: #fff; transform: translateZ(60px) rotate(-8deg); box-shadow: 0 10px 18px -8px rgba(30, 80, 40, .6); }
+    #export .pcard h3 { transition: transform .7s var(--ease); }
+    #export .pcard:hover h3 { transform: translateZ(40px); }
+  </style>
 </head>
 
 <body class="about inner">
@@ -141,28 +164,28 @@
           </div>
         </div>
         <div class="pg-cards four">
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">01</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">01</span>
             <h3>Buyer enquiry</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">02</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.08s"><span class="num">02</span>
             <h3>Product and specification confirmation</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">03</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.16s"><span class="num">03</span>
             <h3>Quotation / commercial terms</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">04</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">04</span>
             <h3>Order confirmation</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">05</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.08s"><span class="num">05</span>
             <h3>Quality and documentation</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">06</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.16s"><span class="num">06</span>
             <h3>Packaging and dispatch</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">07</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">07</span>
             <h3>Customs and shipping</h3>
           </article>
-          <article class="pcard compact" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">08</span>
+          <article class="pcard compact" data-reveal data-tilt="10" style="--d:0.08s"><span class="num">08</span>
             <h3>Delivery</h3>
           </article>
         </div>

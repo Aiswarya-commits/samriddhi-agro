@@ -27,3 +27,24 @@
 
 @media (max-width: 1000px) { .cr-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .cr-teams, .cr-steps { grid-template-columns: 1fr; } .cr-team { padding: 22px; } }
+
+
+/* ---- "Teams we hire for": a fanned deck of cards ----
+   On hover the card lifts and tilts toward the mouse, two paper layers fan out behind it like a stack of index
+   cards, a soft green light follows the mouse, and the icon, number, title and text float at different depths. */
+#teams .cr-teams { perspective: 1400px; }
+#teams .cr-team { position: relative; transform-style: preserve-3d;
+  transition: transform .5s var(--ease), translate .5s var(--ease), box-shadow .5s, border-color .4s, background .4s; }
+#teams .cr-team::before, #teams .cr-team::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 1px solid rgba(78, 143, 42, .22); transition: transform .7s var(--ease), opacity .5s; opacity: 0; }
+#teams .cr-team::before { background: #eef7e5; transform: translateZ(-2px); }
+#teams .cr-team::after { background: #d9edc6; transform: translateZ(-4px); }
+#teams .cr-team:hover { transform: none; translate: 0 -8px;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 30%), rgba(169, 213, 122, .2), transparent 70%), #fff; }
+#teams .cr-team:hover::before { opacity: 1; transform: translateZ(-30px) translate(-10px, 12px) rotate(-3.5deg); }
+#teams .cr-team:hover::after { opacity: 1; transform: translateZ(-60px) translate(14px, 18px) rotate(3deg); }
+#teams .cr-team .ic, #teams .cr-team .mono, #teams .cr-team h3, #teams .cr-team p { transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
+#teams .cr-team:hover .ic { transform: translateZ(80px) rotate(-8deg); box-shadow: 0 18px 30px -14px rgba(30, 80, 40, .45), 0 0 0 6px rgba(169, 213, 122, .25); }
+#teams .cr-team:hover .mono { transform: translateZ(55px); }
+#teams .cr-team:hover h3 { transform: translateZ(45px); }
+#teams .cr-team:hover p { transform: translateZ(22px); }

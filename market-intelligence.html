@@ -18,8 +18,52 @@
   <link rel="stylesheet" href="/assets/css/about.css?v=9a28ac06">
   <link rel="stylesheet" href="/assets/css/pages.css?v=8a2b4222">
   <link rel="stylesheet" href="/assets/css/about-film.css?v=2f906238">
-  <link rel="stylesheet" href="/assets/css/theme-green.css?v=70f05892">
+  <link rel="stylesheet" href="/assets/css/theme-green.css?v=ae1b0b85">
   <link rel="stylesheet" href="/assets/css/responsive.css?v=fa511f73">
+    <style>
+    /* ---- "Market Intelligence" cards: live market panels ----
+       On hover the card lifts and tilts toward the mouse, a small green price chart draws itself across the card
+       as a middle layer, a "live" dot pulses next to the number, and the title and text float in front. */
+    #tracking .pcard { transition: transform .6s var(--ease), translate .6s var(--ease), border-color .4s, box-shadow .6s var(--ease); }
+    #tracking .pcard:hover { translate: 0 -10px; border-color: rgba(78, 143, 42, .45);
+      box-shadow: 0 0 0 4px rgba(169, 213, 122, .18), 0 40px 60px -28px rgba(15, 46, 28, .45); }
+    #tracking .pcard::before { content: ""; position: absolute; left: 28px; right: 28px; top: 21%; height: 24%; pointer-events: none;
+      background: no-repeat center / 100% 100%; opacity: 0; clip-path: inset(0 100% 0 0);
+      transform: translateZ(0); transition: clip-path 1.2s var(--ease), opacity .4s, transform .8s var(--ease); }
+    #tracking .pcard:nth-child(3n+1)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237bb342' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%237bb342' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 20H200M0 40H200M0 60H200' stroke='%233d7a1f' stroke-opacity='.08' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpolygon points='0,64 22,58 44,61 66,46 88,50 110,34 132,38 154,24 176,27 200,12 200,80 0,80' fill='url%28%23g%29'/%3E%3Cpolyline points='0,64 22,58 44,61 66,46 88,50 110,34 132,38 154,24 176,27 200,12' fill='none' stroke='%234e8f2a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+    #tracking .pcard:nth-child(3n+2)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237bb342' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%237bb342' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 20H200M0 40H200M0 60H200' stroke='%233d7a1f' stroke-opacity='.08' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpolygon points='0,30 22,38 44,34 66,48 88,42 110,56 132,50 154,40 176,44 200,26 200,80 0,80' fill='url%28%23g%29'/%3E%3Cpolyline points='0,30 22,38 44,34 66,48 88,42 110,56 132,50 154,40 176,44 200,26' fill='none' stroke='%234e8f2a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+    #tracking .pcard:nth-child(3n+3)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%237bb342' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%237bb342' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 20H200M0 40H200M0 60H200' stroke='%233d7a1f' stroke-opacity='.08' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpolygon points='0,58 22,62 44,48 66,52 88,40 110,44 132,28 154,34 176,20 200,22 200,80 0,80' fill='url%28%23g%29'/%3E%3Cpolyline points='0,58 22,62 44,48 66,52 88,40 110,44 132,28 154,34 176,20 200,22' fill='none' stroke='%234e8f2a' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+    #tracking .pcard:hover::before { opacity: 1; clip-path: inset(0 0 0 0); transform: translateZ(15px); }
+    #tracking .pcard::after { content: ""; position: absolute; top: 33px; left: 62px; width: 8px; height: 8px; border-radius: 50%;
+      background: #4e8f2a; opacity: 0; transform: translateZ(40px); transition: opacity .4s; }
+    #tracking .pcard:hover::after { opacity: 1; animation: mi-live 1.4s ease-out infinite; }
+    @keyframes mi-live { 0% { box-shadow: 0 0 0 0 rgba(78, 143, 42, .55); } 100% { box-shadow: 0 0 0 12px rgba(78, 143, 42, 0); } }
+    #tracking .pcard .num, #tracking .pcard h3, #tracking .pcard p { transition: transform .7s var(--ease); }
+    #tracking .pcard:hover .num { transform: translateZ(40px); }
+    #tracking .pcard:hover h3 { transform: translateZ(60px); }
+    #tracking .pcard:hover p { transform: translateZ(35px); }
+    /* ---- "Coverage" cards: floating commodity snapshots ----
+       On hover the card lifts and tilts toward the mouse, a framed photo of the commodity rises out of the card
+       like a snapshot, with a green frame behind it, and the number, name and list float forward. */
+    #coverage .pcard { transition: transform .6s var(--ease), translate .6s var(--ease), border-color .4s, box-shadow .6s var(--ease); }
+    #coverage .pcard:hover { translate: 0 -10px; border-color: rgba(78, 143, 42, .45); box-shadow: 0 40px 60px -28px rgba(15, 46, 28, .45); }
+    #coverage .pcard::before, #coverage .pcard::after { content: ""; position: absolute; top: 22px; right: 24px; width: 42%; aspect-ratio: 4 / 3;
+      border-radius: 12px; pointer-events: none; opacity: 0; transition: transform .8s var(--ease), opacity .5s; }
+    #coverage .pcard::before { z-index: 1; border: 5px solid #fff; background: #e8f3dc center / cover no-repeat;
+      box-shadow: 0 18px 30px -14px rgba(15, 46, 28, .55); transform: translateZ(0) translateY(20px) rotate(0deg) scale(.85); }
+    #coverage .pcard:nth-child(1)::before { background-image: url(/products/img/cereals.jpg); }
+    #coverage .pcard:nth-child(2)::before { background-image: url(/products/img/oilseeds.jpg); }
+    #coverage .pcard:nth-child(3)::before { background-image: url(/products/img/pulses.jpg); }
+    #coverage .pcard:nth-child(4)::before { background-image: url(/products/img/cotton.jpg); }
+    #coverage .pcard::after { background: linear-gradient(140deg, #dff0cf, #a9d57a); transform: translateZ(0) translateY(20px) scale(.85); }
+    #coverage .pcard:hover::before { opacity: 1; transform: translateZ(80px) translateY(-14px) rotate(6deg) scale(1); }
+    #coverage .pcard:hover::after { opacity: .9; transform: translateZ(40px) translate(-14px, -4px) rotate(-5deg) scale(1); }
+    #coverage .pcard .num, #coverage .pcard h3, #coverage .pcard p { transition: transform .7s var(--ease); }
+    #coverage .pcard:hover .num { transform: translateZ(40px); }
+    #coverage .pcard:hover h3 { transform: translateZ(55px); }
+    #coverage .pcard:hover p { transform: translateZ(30px); }
+  </style>
+  </style>
 </head>
 
 <body class="about inner">
@@ -90,27 +134,27 @@
           India’s key agri commodities. We share these updates to help buyers and suppliers plan better.</p>
         <div class="pg-sub">
           <div class="pg-cards">
-            <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">01</span>
+            <article class="pcard" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">01</span>
               <h3>Mandi price trends</h3>
               <p>Weekly mandi price movements for key commodities.</p>
             </article>
-            <article class="pcard" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">02</span>
+            <article class="pcard" data-reveal data-tilt="10" style="--d:0.08s"><span class="num">02</span>
               <h3>Arrivals and supply</h3>
               <p>Arrivals and supply trends across producing regions.</p>
             </article>
-            <article class="pcard" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">03</span>
+            <article class="pcard" data-reveal data-tilt="10" style="--d:0.16s"><span class="num">03</span>
               <h3>Crop sowing and yield outlook</h3>
               <p>Crop condition and yield outlook by region.</p>
             </article>
-            <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">04</span>
+            <article class="pcard" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">04</span>
               <h3>Weather &amp; monsoon impact</h3>
               <p>How rainfall and weather are shaping crops and supply.</p>
             </article>
-            <article class="pcard" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">05</span>
+            <article class="pcard" data-reveal data-tilt="10" style="--d:0.08s"><span class="num">05</span>
               <h3>Government policy</h3>
               <p>MSP, duties and stock limits that move the market.</p>
             </article>
-            <article class="pcard" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">06</span>
+            <article class="pcard" data-reveal data-tilt="10" style="--d:0.16s"><span class="num">06</span>
               <h3>Outlook for coming weeks</h3>
               <p>What the signals point to, so you can time purchases.</p>
             </article>
@@ -127,19 +171,19 @@
           </div>
         </div>
         <div class="pg-cards four">
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">01</span>
+          <article class="pcard" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">01</span>
             <h3>Cereals</h3>
             <p>Wheat, maize, paddy</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.08s"><span class="num">02</span>
+          <article class="pcard" data-reveal data-tilt="10" style="--d:0.08s"><span class="num">02</span>
             <h3>Oilseeds</h3>
             <p>Soybean, mustard, groundnut</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.16s"><span class="num">03</span>
+          <article class="pcard" data-reveal data-tilt="10" style="--d:0.16s"><span class="num">03</span>
             <h3>Pulses</h3>
             <p>Chana, tur, urad, moong</p>
           </article>
-          <article class="pcard" data-reveal data-tilt="5" style="--d:0.00s"><span class="num">04</span>
+          <article class="pcard" data-reveal data-tilt="10" style="--d:0.00s"><span class="num">04</span>
             <h3>Fibres</h3>
             <p>Cotton</p>
           </article>
