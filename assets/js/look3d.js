@@ -18,6 +18,7 @@
 
   var stage = sec.querySelector(".abf-stage") || sec.querySelector("#filmStage"), canvas = sec.querySelector(".abf-canvas");
   if (!stage) return;
+      var home = true;                                       // no camera button on any page          // the home hero: no 3D buttons, mouse and tilt only
   var layers = [];   // the words stay still: only the film behind them moves with you
 
   /* depth styles: the stage gets perspective so the canvas can turn in 3D;
@@ -62,7 +63,7 @@
   var VISION = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
   var MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
   var cam = null;   // { btn, dock, video, stream, detector, on, wanted }
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext) {
+  if (!home && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext) {    
     css.textContent +=
       ".look3d-cam-dock{position:absolute;left:24px;bottom:24px;z-index:5;display:none;align-items:center;gap:10px;padding:6px 6px 6px 8px;" +
       "border-radius:999px;background:rgba(10,30,18,.5);color:#fff;font:500 11px/1 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;" +
@@ -208,7 +209,7 @@
           if (tap) tap.classList.remove("show");
         }).catch(function () { if (tap) tap.classList.remove("show"); });
       };
-      if (!cam) {   // no camera available: show the tilt button on its own
+            if (!cam && !home && !about) {   // no camera available: show the tilt button on its own (not on the home page)   // no camera available: show the tilt button on its own
         tap = document.createElement("button");
         tap.type = "button"; tap.className = "look3d-tap";
         tap.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg>Tap for 3D view';
