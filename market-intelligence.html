@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="/assets/css/pages.css?v=8a2b4222">
   <link rel="stylesheet" href="/assets/css/about-film.css?v=2f906238">
   <link rel="stylesheet" href="/assets/css/theme-green.css?v=70f05892">
-  <link rel="stylesheet" href="/assets/css/responsive.css?v=816a1ada">
+  <link rel="stylesheet" href="/assets/css/responsive.css?v=fa511f73">
 </head>
 
 <body class="about inner">
@@ -61,8 +61,9 @@
 
   <main>
     <!-- ============ HERO (3D scene: bars) ============ -->
-    <section class="ab-film" id="abFilm" data-rise data-look data-multiplane="photo" data-depth="/inteldepth/intel-depth-" data-mp-end="240" data-depth-range="1.1" data-frames="/intelframes/intel-frame-" data-ext=".jpg"
-      data-end="240">
+    <section class="ab-film" id="abFilm" data-rise data-look data-multiplane="photo"
+      data-depth="/inteldepth/intel-depth-" data-mp-end="240" data-depth-range="1.1"
+      data-frames="/intelframes/intel-frame-" data-ext=".jpg" data-end="240">
       <div class="abf-pin">
         <div class="abf-stage"><canvas class="abf-canvas" aria-label="A hand brushing through ripening paddy"></canvas>
         </div>
@@ -79,8 +80,8 @@
         <div class="abf-cue mono">Scroll<span></span></div>
         <div class="abf-veil"></div>
       </div>
-    <script>/* 3D window (multiplane.js): when the browser can draw 3D, the old film only needs its first frame */(function(){var s=document.getElementById("abFilm");try{var c=document.createElement("canvas");if(s&&(c.getContext("webgl2")||c.getContext("webgl"))){if(!s.hasAttribute("data-mp-end"))s.setAttribute("data-mp-end",s.getAttribute("data-end")||"240");s.setAttribute("data-count","1");s.setAttribute("data-end","1")}}catch(e){}})();</script>
-</section>
+      <script>/* 3D window (multiplane.js): when the browser can draw 3D, the old film only needs its first frame */(function () { var s = document.getElementById("abFilm"); try { var c = document.createElement("canvas"); if (s && (c.getContext("webgl2") || c.getContext("webgl"))) { if (!s.hasAttribute("data-mp-end")) s.setAttribute("data-mp-end", s.getAttribute("data-end") || "240"); s.setAttribute("data-count", "1"); s.setAttribute("data-end", "1") } } catch (e) { } })();</script>
+    </section>
     <section class="sec" id="tracking">
       <div class="wrap">
         <span class="kick mono" data-reveal>Every week</span>
@@ -216,8 +217,8 @@
   <script src="/assets/js/vendor/ScrollTrigger.min.js"></script>
   <script src="/assets/js/main.js?v=95f98381"></script>
   <script src="/assets/js/about-film.js?v=c0b0fcd0"></script>
-<script src="/assets/js/look3d.js?v=ee1a12a0"></script>
-<script type="module" src="/assets/js/multiplane.js?v=b87428c7"></script>
+  <script src="/assets/js/look3d.js?v=ee1a12a0"></script>
+  <script type="module" src="/assets/js/multiplane.js?v=b87428c7"></script>
   <script type="module" src="/assets/js/pages3d.js?v=af186069"></script>
 </body>
 

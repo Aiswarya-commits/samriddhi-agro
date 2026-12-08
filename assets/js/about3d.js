@@ -137,11 +137,11 @@ function map() {
   }
   // fill in: the land data is sparse at this zoom, so add jittered copies
   const P2 = [], C2 = [];
-  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < 6; k++) { P2.push(pos[i] + (Math.random() - 0.5) * 0.11, 0, pos[i + 2] + (Math.random() - 0.5) * 0.11); C2.push(col[i], col[i + 1], col[i + 2]); }
+  for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < (mobile ? 14 : 22); k++) { P2.push(pos[i] + (Math.random() - 0.5) * 0.13, 0, pos[i + 2] + (Math.random() - 0.5) * 0.13); C2.push(col[i], col[i + 1], col[i + 2]); }  
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(P2, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C2, 3));
   const board = new THREE.Group(); scene.add(board);
-  board.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.03, vertexColors: true, transparent: true, opacity: 0.9 })));
+  board.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.045, vertexColors: true, transparent: true, opacity: 0.95 })));
   const offices = [[19.03, 73.07], [19.08, 72.99], [23.18, 75.78]];
   const pins = offices.map(([la, lo], i) => {
     const p = xy(la, lo); if (i === 1) p.x -= 0.09;   // Vashi & Kharghar sit very close — nudge so both show

@@ -51,3 +51,14 @@ p, li, dd, dt, h1, h2, h3, h4, label, .lede { overflow-wrap: break-word; }
   .film-range .range-card { left: 6vw; top: auto; bottom: 8vh; width: 40vh; margin-left: 0; }
   .film-range .range-list { left: auto; right: 24px; top: 72px; bottom: auto; }
 }
+
+/* Phones: pinned films fill the whole visible screen, also when the browser's address bar slides away
+   (no dark strip at the bottom). dvh = the height you can actually see right now. */
+@supports (height: 100dvh) {
+  @media (max-width: 860px) {
+    .hero-pin, .abf-pin, .ps-pin, .pf-pin, .ab-mv-pin { height: 100dvh; }
+    .ab-film.no-frames, .sec.ab-hero { height: 100dvh; }
+    .ab-film[data-rise] + * { margin-top: -100dvh; }
+    .pf-sec + .pf-sec { margin-top: -100dvh; }
+  }
+}

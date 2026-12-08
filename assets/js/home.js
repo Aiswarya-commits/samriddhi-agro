@@ -322,24 +322,32 @@ function initGlobe() {
   const earthMat = new THREE.MeshPhongMaterial({
     color: "#ffffff", map: tex(big ? "/images/globe/earth-4k.jpg" : "/images/globe/earth-2k.jpg", true),
     bumpMap: tex("/images/globe/earth-bump.jpg"), bumpScale: 4,
-    specularMap: tex("/images/globe/earth-water.jpg"), specular: new THREE.Color("#5f86b3"), shininess: 22
+    specularMap: tex("/images/globe/earth-water.jpg"), specular: new THREE.Color("#5e8a3c"), shininess: 30
   });
-  spin.add(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 72), earthMat));
+  /* green theme: the Earth photo re-coloured in the site's greens (deep green seas, leaf-green land) */
+  earthMat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      float gLum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+      float gSea = texture2D(specularMap, vMapUv).r;
+      vec3 gLand = mix(vec3(.42, .64, .28), vec3(.86, .94, .68), smoothstep(.05, .5, gLum));
+      vec3 gWater = mix(vec3(.16, .38, .24), vec3(.26, .50, .34), smoothstep(.0, .25, gLum));      
+      diffuseColor.rgb = mix(gLand, gWater, smoothstep(.3, .7, gSea));`);
+  };  spin.add(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 72), earthMat));
   /* drifting clouds */
   const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 72), new THREE.MeshPhongMaterial({
     color: "#ffffff", alphaMap: tex("/images/globe/clouds.jpg"), transparent: true, opacity: 0.85, depthWrite: false
   }));
   spin.add(clouds);
   /* lights: a soft "sun" from the upper left, gentle fill so the night side stays readable */
-  scene.add(new THREE.AmbientLight("#9fb4d6", 0.9));
+  scene.add(new THREE.AmbientLight("#c9dfb4", 0.9));
   const sun = new THREE.DirectionalLight("#fff6e8", 2.6); sun.position.set(-3, 2.2, 3.2); scene.add(sun);
   /* atmosphere: blue rim on the edge + soft outer halo */
   const rimMat = (inner) => new THREE.ShaderMaterial({
     side: inner ? THREE.FrontSide : THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
     fragmentShader: inner
-      ? "varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - max(dot(vN, vV), 0.), 2.6); gl_FragColor = vec4(0.42, 0.68, 1.0, f * .85); }"
-      : "varying vec3 vN; varying vec3 vV; void main(){ float f = pow(max(dot(vN, vV), 0.) * 1.05, 5.0); gl_FragColor = vec4(0.38, 0.62, 1.0, clamp(f, 0., 1.) * .55); }"
+      ? "varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - max(dot(vN, vV), 0.), 2.6); gl_FragColor = vec4(0.62, 0.86, 0.42, f * .85); }"
+      : "varying vec3 vN; varying vec3 vV; void main(){ float f = pow(max(dot(vN, vV), 0.) * 1.05, 5.0); gl_FragColor = vec4(0.52, 0.80, 0.34, clamp(f, 0., 1.) * .55); }"
   });
   tilt.add(new THREE.Mesh(new THREE.SphereGeometry(1.02, 64, 48), rimMat(true)));
   tilt.add(new THREE.Mesh(new THREE.SphereGeometry(1.16, 64, 48), rimMat(false)));
@@ -356,7 +364,7 @@ function initGlobe() {
       void main(){ float d = fract(uTime * .28 + vOff);
         float head = smoothstep(.22, 0., d - vUv.x) * step(vUv.x, d);
         float a = .16 + head * .95;
-        gl_FragColor = vec4(mix(vec3(.95,.8,.45), vec3(1.,.97,.85), head), a); }`
+        gl_FragColor = vec4(mix(vec3(.77,.89,.55), vec3(.96,1.,.88), head), a); }`
   });
   const hub = ll(HUB[0], HUB[1], 1);
   const pulses = [];
@@ -374,11 +382,11 @@ function initGlobe() {
     const off = new Float32Array(tube.attributes.position.count).fill(i * 0.137 % 1);
     tube.setAttribute("off", new THREE.BufferAttribute(off, 1));
     spin.add(new THREE.Mesh(tube, arcMat));
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.02, 24), new THREE.MeshBasicMaterial({ color: "#f0c460", transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.02, 24), new THREE.MeshBasicMaterial({ color: "#c4e48c", transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     ring.position.copy(b).multiplyScalar(1.003); ring.lookAt(b.clone().multiplyScalar(2));
     ring.userData.seed = i * 0.37; spin.add(ring); pulses.push(ring);
   });
-  const hubDot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), new THREE.MeshBasicMaterial({ color: "#fff1c9" }));
+  const hubDot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), new THREE.MeshBasicMaterial({ color: "#f2ffd9" }));
   hubDot.position.copy(hub); spin.add(hubDot);
 
   /* face India */
