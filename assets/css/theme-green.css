@@ -63,8 +63,8 @@
 form.inq { background: #fff; }
 form.inq input:focus, form.inq select:focus, form.inq textarea:focus { border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(123, 179, 66, .2); }
 .step.on .dot { box-shadow: 0 0 0 8px rgba(123, 179, 66, .2); }
-.globe-tag { background: var(--leaf); color: #fff; }
-.cursor.big { background: rgba(169, 213, 122, .9); }
+.globe-tag { background: #9cc6e3; color: #1f4e79; }
+.cursor.big { background: rgba(182, 219, 142, 0.9); }
 .loader { background: var(--night); }
 
 /* home hero film */

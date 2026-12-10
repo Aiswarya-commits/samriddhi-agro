@@ -23,8 +23,8 @@
   /* ---------- build the UI ---------- */
   var root = document.createElement("div"); root.className = "sc"; root.setAttribute("data-lenis-prevent", "");
   root.innerHTML =
-    '<button class="sc-launch" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Ask Samriddhi — AI trade assistant">' +
-      '<span class="sc-orb" aria-hidden="true"><i></i></span><span class="sc-launch-t"><b>Ask Samriddhi</b><small>AI trade assistant</small></span></button>' +
+    '<button class="sc-launch" type="button" aria-haspopup="dialog" aria-expanded="false" >' +
+      '<span class="sc-orb" aria-hidden="true"></span></button>' +
     '<section class="sc-panel" role="dialog" aria-modal="false" aria-label="Samriddhi Assistant" hidden>' +
       '<header class="sc-head"><span class="sc-orb sm" aria-hidden="true"><i></i></span>' +
         '<div class="sc-who"><b>Samriddhi Assistant</b><small><i class="sc-dot"></i>Online · replies instantly</small></div>' +
@@ -180,3 +180,5 @@
     e.preventDefault(); open(true); ask(a.getAttribute("data-ask"));
   });
 })();
+
+
